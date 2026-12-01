@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEPQUICK RESEARCH • US / MX Catalog & Order Builder</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono for receipt/codes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              green: '#16a34a',
+              darkGreen: '#15803d',
+              lightGreen: '#dcfce7',
+              slate: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-green-600 selection:text-white">
+
+  <!-- =====================================================================
+       CONFIGURATION SCRIPT (UPDATE YOUR WHATSAPP NUMBERS HERE ONCE)
+       ===================================================================== -->
+  <script>
+    // Replace with your real WhatsApp numbers (country code + digits only, NO '+' or spaces)
+    const DEFAULT_CONFIG = {
+      US_WHATSAPP_NUMBER: "1",   // Example US number (+1...)
+      MX_WHATSAPP_NUMBER: "526562018193",  // Example MX number (+52...)
+      EXCHANGE_RATE_MXN: 19.65
+    };
+  </script>
+
+  <!-- Top Compliance Micro-Bar -->
+  <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+        <span id="top-notice" class="font-medium tracking-wide">FOR LABORATORY &amp; IN-VITRO RESEARCH USE ONLY • NOT FOR HUMAN CONSUMPTION</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="promo-top-tag" class="text-green-400 font-semibold">DECEMBER LAUNCH PROMOS ACTIVE</span>
+        <button onclick="toggleConfigModal()" title="Configure WhatsApp Numbers" class="text-slate-400 hover:text-white transition-colors underline decoration-slate-600">
+          ⚙ WA Setup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand Logo Badge -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-slate-900 flex items-center justify-center shadow-md border border-slate-800 shrink-0">
+          <!-- Crisp Custom SVG Emblem: Green P + White/Slate Q -->
+          <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="PQ Emblem">
+            <rect x="2" y="2" width="32" height="32" rx="7" fill="#0f172a"/>
+            <!-- Green 'P' -->
+            <path d="M7.5 26V10H14.2C17.1 10 19 11.7 19 14.5C19 17.3 17.1 19 14.2 19H10.8V26H7.5ZM10.8 16.3H13.8C15.1 16.3 15.8 15.6 15.8 14.5C15.8 13.4 15.1 12.7 13.8 12.7H10.8V16.3Z" fill="#16a34a"/>
+            <!-- Crisp White 'Q' -->
+            <path d="M24.2 26.3C20.5 26.3 18.1 23.5 18.1 18C18.1 12.5 20.5 9.7 24.2 9.7C27.9 9.7 30.3 12.5 30.3 18C30.3 20.6 29.7 22.7 28.6 24.1L30.6 26.1L28.5 28.1L26.5 26C25.8 26.2 25 26.3 24.2 26.3ZM24.2 23.4C26.1 23.4 27.1 21.6 27.1 18C27.1 14.4 26.1 12.6 24.2 12.6C22.3 12.6 21.3 14.4 21.3 18C21.3 21.6 22.3 23.4 24.2 23.4Z" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">PEPQUICK <span class="text-green-600">RESEARCH</span></h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-green-50 text-green-700 border border-green-200">US / MX</span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-500 font-medium">Direct Batch Catalog &amp; Instant WhatsApp Order Builder</p>
+        </div>
+      </div>
+
+      <!-- Region / Currency Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="btn-region-us" onclick="setRegion('US')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+          <span>🇺🇸</span>
+          <span>US (USD)</span>
+        </button>
+        <button id="btn-region-mx" onclick="setRegion('MX')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>🇲🇽</span>
+          <span>MX (MXN)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- December Promo Highlight Banner -->
+    <section class="mb-6 bg-gradient-to-r from-slate-900 via-slate-900 to-green-950 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-800">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/20 border border-green-500/30 text-green-400 text-xs font-bold mb-2">
+            <span>⚡</span>
+            <span id="banner-badge">DECEMBER OPENING PROMOS — AUTO-APPLIED IN CART</span>
+          </div>
+          <h2 id="banner-title" class="text-base sm:text-lg font-bold text-white">Mix &amp; match vials below — discounts &amp; free shipping calculate automatically</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+            <div class="font-bold text-green-400" id="promo-card-1-title">1. Starter Perk</div>
+            <div class="text-slate-300 mt-0.5" id="promo-card-1-desc">Any Peptide + 1× WA10 FREE</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+            <div class="font-bold text-green-400" id="promo-card-2-title">2. Bulk 2-Pack &amp; Stack</div>
+            <div class="text-slate-300 mt-0.5" id="promo-card-2-desc">2× $80 Vials = $145 • KLOW+NAD = $95</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+            <div class="font-bold text-green-400" id="promo-card-3-title">3. VIP Free Shipping</div>
+            <div class="text-slate-300 mt-0.5" id="promo-card-3-desc">Orders $150+ ($2,950 MXN) Ship Free</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN: Product Catalog (7 cols on lg) -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="catalog-heading" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Current Inventory &amp; Batch Pricing</h3>
+          <button onclick="resetCart()" id="btn-clear-cart" class="text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors">
+            Reset Quantities
+          </button>
+        </div>
+
+        <!-- Product Cards Container -->
+        <div id="catalog-list" class="space-y-3.5"></div>
+
+        <!-- Quick Bundle Preset Buttons -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5" id="presets-heading">1-Click Popular December Stacks</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button onclick="applyPreset('rt_starter')" class="p-3 rounded-xl border border-slate-200 hover:border-green-600 hover:bg-green-50/50 text-left transition-all group">
+              <div class="text-xs font-bold text-slate-900 group-hover:text-green-700" id="preset-1-name">RT30 Starter Kit</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" id="preset-1-sub">1× RT30 + 1× Free WA10</div>
+            </button>
+            <button onclick="applyPreset('glow_stack')" class="p-3 rounded-xl border border-slate-200 hover:border-green-600 hover:bg-green-50/50 text-left transition-all group">
+              <div class="text-xs font-bold text-slate-900 group-hover:text-green-700" id="preset-2-name">Glow &amp; Energy Stack</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" id="preset-2-sub">1× KLOW80 + 1× NJ500 + Free WA10</div>
+            </button>
+            <button onclick="applyPreset('vip_2pack')" class="p-3 rounded-xl border border-slate-200 hover:border-green-600 hover:bg-green-50/50 text-left transition-all group">
+              <div class="text-xs font-bold text-slate-900 group-hover:text-green-700" id="preset-3-name">VIP 2-Pack + Free Ship</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" id="preset-3-sub">2× RT30 + 1× NJ500 + Free WA10</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Live Receipt, QR & WhatsApp Dispatch (5 cols on lg) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+
+        <!-- Free Shipping Progress Bar Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold mb-2">
+            <span id="shipping-bar-label" class="text-slate-700">Add $150.00 to unlock FREE Shipping ($30 value)</span>
+            <span id="shipping-bar-pct" class="text-green-600 font-mono">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="shipping-bar-fill" class="h-full bg-green-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <!-- Smart Free WA10 Prompt when eligible -->
+          <div id="free-water-nudge" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span id="free-water-text" class="text-xs font-semibold text-green-700">🎁 Eligible for 1× FREE WA10 (10ml BAC Water)!</span>
+            <button onclick="addFreeWater()" id="btn-add-free-water" class="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-bold shrink-0 transition-colors">
+              + Add Free WA10
+            </button>
+          </div>
+        </div>
+
+        <!-- Digital Receipt Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+          <!-- Receipt Top Dark Header -->
+          <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-widest text-green-400" id="receipt-header-tag">OFFICIAL INQUIRY RECEIPT</div>
+              <div class="text-base font-extrabold tracking-tight mt-0.5">PEPQUICK RESEARCH</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">ORDER REF</div>
+              <div id="order-ref-display" class="font-mono text-xs sm:text-sm font-bold text-white bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 mt-0.5">PQ-2612-0000</div>
+            </div>
+          </div>
+
+          <!-- Optional Customer Note / Name Input -->
+          <div class="px-5 pt-4 pb-2 bg-slate-50/70 border-b border-slate-100">
+            <label for="customer-note" id="note-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Customer Name / City or State (Optional)
+            </label>
+            <input type="text" id="customer-note" oninput="renderCart()" placeholder="e.g., Alex M. • Austin, TX or Monterrey, NL"
+              class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent" />
+          </div>
+
+          <!-- Receipt Line Items -->
+          <div class="p-5">
+            <div id="receipt-items" class="space-y-2.5 min-h-[90px]">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Applied Promo Discounts Breakdown -->
+            <div id="promo-breakdown" class="hidden mt-4 pt-3 border-t border-dashed border-slate-200 space-y-1.5">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Totals Section -->
+            <div class="mt-4 pt-3.5 border-t border-slate-200 space-y-2 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span id="lbl-subtotal">Product Subtotal</span>
+                <span id="val-subtotal" class="font-mono font-semibold">$0.00</span>
+              </div>
+              <div id="row-savings" class="hidden flex justify-between text-green-600 font-semibold">
+                <span id="lbl-savings">December Promo Savings</span>
+                <span id="val-savings" class="font-mono">-$0.00</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span id="lbl-shipping">Flat Cold-Pack Shipping</span>
+                <span id="val-shipping" class="font-mono font-semibold">$0.00</span>
+              </div>
+              <div class="pt-2.5 border-t border-slate-900 flex items-baseline justify-between">
+                <span id="lbl-total" class="text-base font-extrabold text-slate-900">ESTIMATED TOTAL</span>
+                <div class="text-right">
+                  <span id="val-total" class="font-mono text-xl sm:text-2xl font-extrabold text-green-600">$0.00</span>
+                  <div id="val-alt-currency" class="font-mono text-[11px] text-slate-400">≈ $0 MXN</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Direct WhatsApp Dispatch Buttons -->
+            <div class="mt-5 space-y-2.5">
+              <button onclick="sendWhatsApp('US')" id="btn-wa-us" class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-green-600/20 transition-all flex items-center justify-center gap-2.5">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                <span id="txt-wa-us">Send Order to US WhatsApp (+1)</span>
+              </button>
+
+              <button onclick="sendWhatsApp('MX')" id="btn-wa-mx" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2.5">
+                <svg class="w-5 h-5 fill-current text-green-400" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                <span id="txt-wa-mx">Enviar Pedido a WhatsApp MX (+52)</span>
+              </button>
+            </div>
+
+            <!-- Secondary Actions: PNG Receipt & Copy Text -->
+            <div class="mt-2.5 grid grid-cols-2 gap-2.5">
+              <button onclick="downloadReceiptPNG()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 border border-slate-200">
+                <span>🖼️</span>
+                <span id="txt-download-png">Save Receipt PNG</span>
+              </button>
+              <button onclick="copyOrderText()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 border border-slate-200">
+                <span>📋</span>
+                <span id="txt-copy-order">Copy Order List</span>
+              </button>
+            </div>
+
+            <!-- Scannable QR Code Section -->
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <div id="qrcode-box" class="bg-white p-2 rounded-lg border border-slate-200 shrink-0 shadow-xs"></div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-900" id="qr-title">Scan with Phone Camera</div>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed" id="qr-desc">
+                  On desktop? Scan this QR code to open WhatsApp on your phone with your exact itemized receipt pre-loaded.
+                </p>
+                <div class="mt-1.5 inline-flex items-center gap-1 text-[10px] font-mono font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">
+                  <span id="qr-target-badge">TARGET: US (+1)</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div>
+      <span class="font-bold text-slate-700">PEPQUICK RESEARCH</span> • Lyophilized Research Compounds (US &amp; Mexico Distribution)
+    </div>
+    <div id="footer-disclaimer" class="text-center sm:text-right max-w-xl">
+      All compounds listed are strictly intended for laboratory, analytical, and in-vitro research purposes only. Not intended for human or veterinary administration.
+    </div>
+  </footer>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+      <span class="text-green-400">✔</span>
+      <span id="toast-msg">Action completed</span>
+    </div>
+  </div>
+
+  <!-- WhatsApp Config Modal (For Owner Convenience) -->
+  <div id="config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">WhatsApp Routing Configuration</h3>
+        <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        Enter your active US (+1) and Mexico (+52) WhatsApp numbers using digits only (no + or dashes). Changes save to this browser, or you can paste them into <code class="bg-slate-100 px-1 rounded">DEFAULT_CONFIG</code> in the HTML file.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🇺🇸 US WhatsApp Number (e.g., 15551234567)</label>
+          <input type="text" id="cfg-us-num" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-green-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🇲🇽 MX WhatsApp Number (e.g., 526561234567)</label>
+          <input type="text" id="cfg-mx-num" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-green-600 focus:outline-none" />
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="toggleConfigModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button onclick="saveConfig()" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-600 hover:bg-green-700 text-white">Save Numbers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden High-Res Canvas for Receipt PNG Generation -->
+  <canvas id="receipt-canvas" width="900" height="1280" class="hidden"></canvas>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC
+       ===================================================================== -->
+  <script>
+    // 1. Product Catalog Data (Exact US & MX pricing aligned with 19.65 rate)
+    const CATALOG = [
+      {
+        sku: 'RT30',
+        name_en: 'Retatrutide',
+        name_es: 'Retatrutida',
+        spec: '30mg Lyophilized Vial',
+        spec_es: 'Vial Liofilizado 30mg',
+        desc_en: 'Triple-agonist research peptide (GLP-1 / GIP / Glucagon). High-purity lyophilized powder.',
+        desc_es: 'Péptido de investigación triple agonista (GLP-1 / GIP / Glucagón). Polvo liofilizado de alta pureza.',
+        priceUSD: 80,
+        priceMXN: 1575,
+        tag_en: 'MOST POPULAR',
+        tag_es: 'MÁS SOLICITADO',
+        isPeptide: true,
+        is80Tier: true,
+        iconType: 'vial-green'
+      },
+      {
+        sku: 'KLOW80',
+        name_en: 'KLOW Peptide Blend',
+        name_es: 'Mezcla Peptídica KLOW',
+        spec: '80mg Total (BPC-157 10mg + GHK-Cu 50mg + TB-500 10mg + KPV 10mg)',
+        spec_es: '80mg Total (BPC-157 10mg + GHK-Cu 50mg + TB-500 10mg + KPV 10mg)',
+        desc_en: '4-in-1 synergistic tissue, recovery, and cosmetic research formulation.',
+        desc_es: 'Formulación sinérgica 4 en 1 para investigación de recuperación y regeneración.',
+        priceUSD: 80,
+        priceMXN: 1575,
+        tag_en: '4-IN-1 BLEND',
+        tag_es: 'MEZCLA 4 EN 1',
+        isPeptide: true,
+        is80Tier: true,
+        iconType: 'blend'
+      },
+      {
+        sku: 'TR10',
+        name_en: 'Tirzepatide',
+        name_es: 'Tirzepatida',
+        spec: '10mg Lyophilized Vial',
+        spec_es: 'Vial Liofilizado 10mg',
+        desc_en: 'Dual GIP/GLP-1 receptor agonist research compound. Batch-verified purity.',
+        desc_es: 'Compuesto de investigación agonista dual GIP/GLP-1. Pureza verificada por lote.',
+        priceUSD: 50,
+        priceMXN: 985,
+        tag_en: 'STARTER PICK',
+        tag_es: 'OPCIÓN INICIAL',
+        isPeptide: true,
+        is80Tier: false,
+        iconType: 'vial-slate'
+      },
+      {
+        sku: 'NJ500',
+        name_en: 'NAD+ Buffered',
+        name_es: 'NAD+ Tamponado',
+        spec: '500mg Lyophilized Vial',
+        spec_es: 'Vial Liofilizado 500mg',
+        desc_en: 'Nicotinamide Adenine Dinucleotide coenzyme for cellular metabolic assays.',
+        desc_es: 'Coenzima Nicotinamida Adenina Dinucleótido para ensayos metabólicos celulares.',
+        priceUSD: 25,
+        priceMXN: 490,
+        tag_en: 'STACK ADD-ON',
+        tag_es: 'COMPLEMENTO',
+        isPeptide: false,
+        is80Tier: false,
+        iconType: 'coenzyme'
+      },
+      {
+        sku: 'WA10',
+        name_en: 'Bacteriostatic Water',
+        name_es: 'Agua Bacteriostática',
+        spec: '10ml Sterile Vial (0.9% Benzyl Alcohol)',
+        spec_es: 'Vial Estéril 10ml (0.9% Alcohol Bencílico)',
+        desc_en: 'Sterile reconstitution diluent. FREE (1 vial) with any peptide order this month.',
+        desc_es: 'Diluyente estéril para reconstitución. GRATIS (1 vial) al ordenar cualquier péptido este mes.',
+        priceUSD: 12,
+        priceMXN: 235,
+        tag_en: 'FREE W/ PEPTIDE',
+        tag_es: 'GRATIS C/ PÉPTIDO',
+        isPeptide: false,
+        is80Tier: false,
+        iconType: 'water'
+      }
+    ];
+
+    // 2. State Management
+    let state = {
+      region: 'US', // 'US' or 'MX'
+      cart: {
+        RT30: 1,
+        KLOW80: 0,
+        TR10: 0,
+        NJ500: 0,
+        WA10: 1
+      },
+      orderRef: generateOrderRef(),
+      usNumber: localStorage.getItem('pq_us_wa') || DEFAULT_CONFIG.US_WHATSAPP_NUMBER,
+      mxNumber: localStorage.getItem('pq_mx_wa') || DEFAULT_CONFIG.MX_WHATSAPP_NUMBER
+    };
+
+    let qrInstance = null;
+
+    function generateOrderRef() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `PQ-2612-${rand}`;
+    }
+
+    // 3. Translations Dictionary
+    const I18N = {
+      US: {
+        topNotice: 'FOR LABORATORY & IN-VITRO RESEARCH USE ONLY • NOT FOR HUMAN CONSUMPTION',
+        promoTopTag: 'DECEMBER LAUNCH PROMOS ACTIVE',
+        headerSubtitle: 'Direct Batch Catalog & Instant WhatsApp Order Builder',
+        bannerBadge: 'DECEMBER OPENING PROMOS — AUTO-APPLIED IN CART',
+        bannerTitle: 'Mix & match vials below — discounts & free shipping calculate automatically',
+        promo1Title: '1. Starter Perk',
+        promo1Desc: 'Any Peptide + 1× WA10 FREE',
+        promo2Title: '2. Bulk 2-Pack & Stack',
+        promo2Desc: '2× $80 Vials = $145 • KLOW+NAD = $95',
+        promo3Title: '3. VIP Free Shipping',
+        promo3Desc: 'Orders $150+ Ship Free ($30 saved)',
+        catalogHeading: 'Current Inventory & Batch Pricing',
+        clearCart: 'Reset Quantities',
+        presetsHeading: '1-Click Popular December Stacks',
+        preset1Name: 'RT30 Starter Kit',
+        preset1Sub: '1× RT30 + 1× Free WA10 ($80)',
+        preset2Name: 'Glow & Energy Stack',
+        preset2Sub: 'KLOW80 + NJ500 + Free WA10 ($95)',
+        preset3Name: 'VIP 2-Pack + Free Ship',
+        preset3Sub: '2× RT30 + NJ500 + Free WA10 ($170)',
+        receiptHeaderTag: 'OFFICIAL INQUIRY RECEIPT',
+        noteLabel: 'Customer Name / City & State (Optional)',
+        notePlaceholder: 'e.g., Alex M. • Austin, TX',
+        lblSubtotal: 'Product Subtotal',
+        lblSavings: 'December Promo Savings',
+        lblShipping: 'Flat Cold-Pack Shipping',
+        lblTotal: 'ESTIMATED TOTAL',
+        freeText: 'FREE ($0.00)',
+        txtWaUs: 'Send Order to US WhatsApp (+1)',
+        txtWaMx: 'Enviar Pedido a WhatsApp MX (+52)',
+        txtDownloadPng: 'Save Receipt PNG',
+        txtCopyOrder: 'Copy Order List',
+        qrTitle: 'Scan with Phone Camera',
+        qrDesc: 'On desktop? Scan this QR code to open WhatsApp on your phone with your exact itemized receipt pre-loaded.',
+        emptyCart: 'Select vials on the left to build your research order.',
+        freeWaterNudge: '🎁 Eligible for 1× FREE WA10 (10ml BAC Water)!',
+        addFreeWaterBtn: '+ Add Free WA10',
+        unlockedFreeShip: '🎉 VIP FREE SHIPPING UNLOCKED ($30.00 SAVED!)',
+        footerDisclaimer: 'All compounds listed are strictly intended for laboratory, analytical, and in-vitro research purposes only. Not intended for human or veterinary administration.'
+      },
+      MX: {
+        topNotice: 'SOLO PARA USO DE LABORATORIO E INVESTIGACIÓN IN-VITRO • NO APTO PARA CONSUMO HUMANO',
+        promoTopTag: 'PROMOCIONES DE APERTURA DICIEMBRE ACTIVAS',
+        headerSubtitle: 'Catálogo Directo por Lote y Generador de Pedidos WhatsApp',
+        bannerBadge: 'PROMOS DE DICIEMBRE — APLICADAS AUTOMÁTICAMENTE',
+        bannerTitle: 'Combina viales abajo — los descuentos y envío gratis se calculan solos',
+        promo1Title: '1. Kit Inicial',
+        promo1Desc: 'Cualquier Péptido + 1× WA10 GRATIS',
+        promo2Title: '2. Dúo y Stack',
+        promo2Desc: '2 Viales de $1,575 = $2,850 • KLOW+NAD = $1,870',
+        promo3Title: '3. Envío VIP Gratis',
+        promo3Desc: 'Pedidos de $2,950+ MXN Envío Gratis',
+        catalogHeading: 'Inventario Actual y Precios por Vial',
+        clearCart: 'Reiniciar Cantidades',
+        presetsHeading: 'Combos Populares de Diciembre (1 Clic)',
+        preset1Name: 'Kit Inicial RT30',
+        preset1Sub: '1× RT30 + 1× WA10 Gratis ($1,575)',
+        preset2Name: 'Stack Glow & Energía',
+        preset2Sub: 'KLOW80 + NJ500 + WA10 Gratis ($1,870)',
+        preset3Name: 'VIP 2-Pack + Envío Gratis',
+        preset3Sub: '2× RT30 + NJ500 + WA10 Gratis ($3,340)',
+        receiptHeaderTag: 'RECIBO OFICIAL DE COTIZACIÓN',
+        noteLabel: 'Nombre / Ciudad y Estado (Opcional)',
+        notePlaceholder: 'ej., Carlos R. • Monterrey, NL',
+        lblSubtotal: 'Subtotal de Productos',
+        lblSavings: 'Ahorro Promo Diciembre',
+        lblShipping: 'Envío Refrigerado Estándar',
+        lblTotal: 'TOTAL ESTIMADO',
+        freeText: 'GRATIS ($0 MXN)',
+        txtWaUs: 'Send Order to US WhatsApp (+1)',
+        txtWaMx: 'Enviar Pedido a WhatsApp MX (+52)',
+        txtDownloadPng: 'Guardar Recibo PNG',
+        txtCopyOrder: 'Copiar Lista',
+        qrTitle: 'Escanea con tu Celular',
+        qrDesc: '¿En computadora? Escanea este código QR para abrir WhatsApp en tu teléfono con tu pedido exacto ya redactado.',
+        emptyCart: 'Selecciona viales a la izquierda para armar tu pedido.',
+        freeWaterNudge: '🎁 ¡Calificas para 1× WA10 (Agua BAC 10ml) GRATIS!',
+        addFreeWaterBtn: '+ Agregar WA10 Gratis',
+        unlockedFreeShip: '🎉 ¡ENVÍO VIP GRATIS DESBLOQUEADO ($590 MXN AHORRADOS)!',
+        footerDisclaimer: 'Todos los compuestos listados están destinados estrictamente para investigación de laboratorio, análisis e in-vitro. No aptos para uso humano ni veterinario.'
+      }
+    };
+
+    // 4. Pricing & December Promo Calculation Engine
+    function calculateTotals() {
+      const isMX = state.region === 'MX';
+      const c = state.cart;
+
+      let rawSubtotal = 0;
+      CATALOG.forEach(item => {
+        const qty = c[item.sku] || 0;
+        const unitPrice = isMX ? item.priceMXN : item.priceUSD;
+        rawSubtotal += qty * unitPrice;
+      });
+
+      const discounts = [];
+      let totalDiscount = 0;
+
+      // Promo 1: Free 1x WA10 when buying ANY peptide (RT30, KLOW80, or TR10)
+      const peptideCount = (c.RT30 || 0) + (c.KLOW80 || 0) + (c.TR10 || 0);
+      const eligibleFreeWater = peptideCount > 0;
+      if (eligibleFreeWater && (c.WA10 || 0) > 0) {
+        const waterDiscount = isMX ? 235 : 12;
+        totalDiscount += waterDiscount;
+        discounts.push({
+          label: isMX ? 'Promo Kit Inicial: 1× WA10 Gratis' : 'Starter Perk: 1× Free WA10 (10ml)',
+          amount: waterDiscount
+        });
+      }
+
+      // Promo 2: Loyalty / Bulk 2-Pack on $80 vials (RT30 + KLOW80) -> $15 USD / $300 MXN off per pair
+      const count80Tier = (c.RT30 || 0) + (c.KLOW80 || 0);
+      const pairs80 = Math.floor(count80Tier / 2);
+      if (pairs80 > 0) {
+        const pairDiscount = pairs80 * (isMX ? 300 : 15);
+        totalDiscount += pairDiscount;
+        discounts.push({
+          label: isMX
+            ? `Promo Dúo 2-Pack (${pairs80} par${pairs80 > 1 ? 'es' : ''})`
+            : `Loyalty 2-Pack Discount (${pairs80} pair${pairs80 > 1 ? 's' : ''})`,
+          amount: pairDiscount
+        });
+      }
+
+      // Promo 3: Glow & Energy Stack (KLOW80 + NJ500) -> $10 USD / $200 MXN off per stack
+      const glowStacks = Math.min(c.KLOW80 || 0, c.NJ500 || 0);
+      if (glowStacks > 0) {
+        const stackDiscount = glowStacks * (isMX ? 200 : 10);
+        totalDiscount += stackDiscount;
+        discounts.push({
+          label: isMX
+            ? `Stack Glow & Energía (KLOW80 + NAD+)`
+            : `Glow & Energy Stack (KLOW80 + NAD+)`,
+          amount: stackDiscount
+        });
+      }
+
+      const discountedSubtotal = Math.max(0, rawSubtotal - totalDiscount);
+
+      // Shipping Logic: $30 USD / $590 MXN flat, FREE if discountedSubtotal >= $150 USD / $2,950 MXN
+      const freeShipThreshold = isMX ? 2950 : 150;
+      const baseShipping = isMX ? 590 : 30;
+      let shipping = 0;
+      let isFreeShipping = false;
+
+      if (discountedSubtotal > 0) {
+        if (discountedSubtotal >= freeShipThreshold) {
+          shipping = 0;
+          isFreeShipping = true;
+        } else {
+          shipping = baseShipping;
+        }
+      }
+
+      const grandTotal = discountedSubtotal + shipping;
+
+      // Cross-currency reference
+      const altTotal = isMX
+        ? Math.round(grandTotal / DEFAULT_CONFIG.EXCHANGE_RATE_MXN)
+        : Math.round(grandTotal * DEFAULT_CONFIG.EXCHANGE_RATE_MXN);
+
+      return {
+        rawSubtotal,
+        discounts,
+        totalDiscount,
+        discountedSubtotal,
+        shipping,
+        isFreeShipping,
+        freeShipThreshold,
+        grandTotal,
+        altTotal,
+        eligibleFreeWater,
+        hasWaterInCart: (c.WA10 || 0) > 0
+      };
+    }
+
+    function formatMoney(amount, region = state.region) {
+      if (region === 'MX') {
+        return `$${amount.toLocaleString('en-US')} MXN`;
+      }
+      return `$${amount.toFixed(2)}`;
+    }
+
+    // 5. Render Catalog Cards
+    function getProductSVG(type) {
+      if (type === 'vial-green') {
+        return `<svg class="w-6 h-6 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="6" width="10" height="15" rx="2"/>
+          <path d="M9 3h6v3H9z"/>
+          <path d="M7 12h10" stroke-dasharray="2 2"/>
+        </svg>`;
+      }
+      if (type === 'blend') {
+        return `<svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <circle cx="19" cy="6" r="2"/>
+          <circle cx="5" cy="6" r="2"/>
+          <circle cx="19" cy="18" r="2"/>
+          <circle cx="5" cy="18" r="2"/>
+          <path d="M14.2 10.2L17.5 7.5M9.8 10.2L6.5 7.5M14.2 13.8l3.3 2.7M9.8 13.8l-3.3 2.7"/>
+        </svg>`;
+      }
+      if (type === 'vial-slate') {
+        return `<svg class="w-6 h-6 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="6" width="10" height="15" rx="2"/>
+          <path d="M9 3h6v3H9z"/>
+          <path d="M10 14h4"/>
+        </svg>`;
+      }
+      if (type === 'coenzyme') {
+        return `<svg class="w-6 h-6 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>`;
+      }
+      return `<svg class="w-6 h-6 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+      </svg>`;
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById('catalog-list');
+      const isMX = state.region === 'MX';
+
+      container.innerHTML = CATALOG.map(item => {
+        const qty = state.cart[item.sku] || 0;
+        const unitPrice = isMX ? item.priceMXN : item.priceUSD;
+        const name = isMX ? item.name_es : item.name_en;
+        const spec = isMX ? item.spec_es : item.spec;
+        const desc = isMX ? item.desc_es : item.desc_en;
+        const tag = isMX ? item.tag_es : item.tag_en;
+
+        const isSelected = qty > 0;
+        const cardBorder = isSelected
+          ? 'border-green-600 ring-1 ring-green-600/20 bg-white'
+          : 'border-slate-200 bg-white hover:border-slate-300';
+
+        return `
+          <div class="rounded-2xl border ${cardBorder} p-4 sm:p-5 shadow-xs transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <!-- Product Info -->
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                  ${getProductSVG(item.iconType)}
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">${item.sku}</span>
+                    <h4 class="text-base font-extrabold text-slate-900">${name}</h4>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">${tag}</span>
+                  </div>
+                  <div class="text-xs font-semibold text-slate-600 mt-1">${spec}</div>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">${desc}</p>
+                </div>
+              </div>
+
+              <!-- Price & Stepper -->
+              <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                <div class="text-left sm:text-right">
+                  <div class="font-mono text-lg sm:text-xl font-extrabold text-slate-900">${formatMoney(unitPrice)}</div>
+                  <div class="text-[11px] text-slate-400 font-medium">${isMX ? 'por vial' : 'per vial'}</div>
+                </div>
+
+                <!-- Stepper Controls -->
+                <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                  <button onclick="updateQty('${item.sku}', -1)" aria-label="Decrease ${item.sku}"
+                    class="w-9 h-9 rounded-lg bg-white hover:bg-slate-50 active:scale-95 text-slate-800 font-extrabold text-base shadow-2xs flex items-center justify-center transition-all">
+                    −
+                  </button>
+                  <span class="w-10 text-center font-mono text-sm font-extrabold text-slate-900">${qty}</span>
+                  <button onclick="updateQty('${item.sku}', 1)" aria-label="Increase ${item.sku}"
+                    class="w-9 h-9 rounded-lg bg-green-600 hover:bg-green-700 active:scale-95 text-white font-extrabold text-base shadow-2xs flex items-center justify-center transition-all">
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 6. Render Receipt, Progress Bar & QR Code
+    function renderCart() {
+      const isMX = state.region === 'MX';
+      const t = I18N[state.region];
+      const calc = calculateTotals();
+
+      // Update Free Shipping Progress Bar
+      const pct = Math.min(100, Math.round((calc.discountedSubtotal / calc.freeShipThreshold) * 100));
+      document.getElementById('shipping-bar-pct').textContent = `${pct}%`;
+      document.getElementById('shipping-bar-fill').style.width = `${pct}%`;
+
+      if (calc.isFreeShipping) {
+        document.getElementById('shipping-bar-label').textContent = t.unlockedFreeShip;
+        document.getElementById('shipping-bar-label').className = 'text-green-700 font-extrabold';
+      } else {
+        const remaining = Math.max(0, calc.freeShipThreshold - calc.discountedSubtotal);
+        document.getElementById('shipping-bar-label').className = 'text-slate-700';
+        document.getElementById('shipping-bar-label').textContent = isMX
+          ? `Agrega ${formatMoney(remaining)} más para ENVÍO GRATIS ($590 MXN de ahorro)`
+          : `Add ${formatMoney(remaining)} more to unlock FREE Shipping ($30 value)`;
+      }
+
+      // Free WA10 Nudge
+      const nudgeEl = document.getElementById('free-water-nudge');
+      if (calc.eligibleFreeWater && !calc.hasWaterInCart) {
+        nudgeEl.classList.remove('hidden');
+      } else {
+        nudgeEl.classList.add('hidden');
+      }
+
+      // Render Line Items
+      const itemsContainer = document.getElementById('receipt-items');
+      const activeItems = CATALOG.filter(item => (state.cart[item.sku] || 0) > 0);
+
+      if (activeItems.length === 0) {
+        itemsContainer.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-medium">${t.emptyCart}</div>`;
+      } else {
+        itemsContainer.innerHTML = activeItems.map(item => {
+          const qty = state.cart[item.sku];
+          const unitPrice = isMX ? item.priceMXN : item.priceUSD;
+          const lineTotal = qty * unitPrice;
+          const name = isMX ? item.name_es : item.name_en;
+
+          return `
+            <div class="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-slate-100 last:border-b-0">
+              <div>
+                <span class="font-mono font-bold text-slate-900">${qty}×</span>
+                <span class="font-bold text-slate-800 ml-1">${item.sku}</span>
+                <span class="text-slate-500 text-xs ml-1">(${name})</span>
+              </div>
+              <div class="font-mono font-bold text-slate-900">${formatMoney(lineTotal)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Promo Breakdown
+      const promoBox = document.getElementById('promo-breakdown');
+      if (calc.discounts.length > 0) {
+        promoBox.classList.remove('hidden');
+        promoBox.innerHTML = calc.discounts.map(d => `
+          <div class="flex items-center justify-between text-xs text-green-700 font-semibold">
+            <span>🏷️ ${d.label}</span>
+            <span class="font-mono">-${formatMoney(d.amount)}</span>
+          </div>
+        `).join('');
+      } else {
+        promoBox.classList.add('hidden');
+        promoBox.innerHTML = '';
+      }
+
+      // Totals
+      document.getElementById('val-subtotal').textContent = formatMoney(calc.rawSubtotal);
+
+      const savingsRow = document.getElementById('row-savings');
+      if (calc.totalDiscount > 0) {
+        savingsRow.classList.remove('hidden');
+        document.getElementById('val-savings').textContent = `-${formatMoney(calc.totalDiscount)}`;
+      } else {
+        savingsRow.classList.add('hidden');
+      }
+
+      document.getElementById('val-shipping').textContent = calc.isFreeShipping
+        ? t.freeText
+        : formatMoney(calc.shipping);
+      document.getElementById('val-shipping').className = calc.isFreeShipping
+        ? 'font-mono font-extrabold text-green-600'
+        : 'font-mono font-semibold text-slate-800';
+
+      document.getElementById('val-total').textContent = formatMoney(calc.grandTotal);
+      document.getElementById('val-alt-currency').textContent = isMX
+        ? `≈ $${calc.altTotal} USD`
+        : `≈ $${calc.altTotal.toLocaleString('en-US')} MXN`;
+
+      // Update QR Code with direct WhatsApp link matching active region
+      updateQRCode();
+    }
+
+    // 7. Formatted Message Builder for WhatsApp & Clipboard
+    function buildOrderMessage(targetRegion = state.region) {
+      const isMX = targetRegion === 'MX';
+      const calc = calculateTotals();
+      const note = document.getElementById('customer-note').value.trim();
+      const activeItems = CATALOG.filter(item => (state.cart[item.sku] || 0) > 0);
+
+      if (activeItems.length === 0) {
+        return isMX
+          ? `Hola PEPQUICK RESEARCH, me gustaría información sobre su catálogo actual.`
+          : `Hi PEPQUICK RESEARCH, I'd like to inquire about your current research catalog.`;
+      }
+
+      const lines = [];
+      lines.push(isMX
+        ? `*PEPQUICK RESEARCH — PEDIDO / COTIZACIÓN*`
+        : `*PEPQUICK RESEARCH — RESEARCH ORDER INQUIRY*`);
+      lines.push(`Ref: *${state.orderRef}* (${targetRegion})`);
+      if (note) {
+        lines.push(`${isMX ? 'Cliente' : 'Client'}: ${note}`);
+      }
+      lines.push(`------------------------`);
+
+      activeItems.forEach(item => {
+        const qty = state.cart[item.sku];
+        const unitPrice = isMX ? item.priceMXN : item.priceUSD;
+        const name = isMX ? item.name_es : item.name_en;
+        lines.push(`• ${qty}x *${item.sku}* (${name}) — ${formatMoney(qty * unitPrice, targetRegion)}`);
+      });
+
+      lines.push(`------------------------`);
+      lines.push(`${isMX ? 'Subtotal' : 'Subtotal'}: ${formatMoney(calc.rawSubtotal, targetRegion)}`);
+
+      if (calc.totalDiscount > 0) {
+        lines.push(`${isMX ? 'Ahorro Promo Dic' : 'Dec Promo Savings'}: -${formatMoney(calc.totalDiscount, targetRegion)}`);
+      }
+
+      lines.push(`${isMX ? 'Envío' : 'Shipping'}: ${calc.isFreeShipping ? (isMX ? 'GRATIS ($0)' : 'FREE ($0.00)') : formatMoney(calc.shipping, targetRegion)}`);
+      lines.push(`*${isMX ? 'TOTAL ESTIMADO' : 'ESTIMATED TOTAL'}: ${formatMoney(calc.grandTotal, targetRegion)}*`);
+      lines.push(`------------------------`);
+      lines.push(isMX
+        ? `Por favor confírmenme disponibilidad y métodos de pago.`
+        : `Please confirm batch availability and payment instructions.`);
+
+      return lines.join('\n');
+    }
+
+    function getWhatsAppURL(targetRegion) {
+      const phone = targetRegion === 'MX' ? state.mxNumber : state.usNumber;
+      const cleanPhone = phone.replace(/\D/g, '');
+      const text = encodeURIComponent(buildOrderMessage(targetRegion));
+      return `https://wa.me/${cleanPhone}?text=${text}`;
+    }
+
+    function sendWhatsApp(targetRegion) {
+      const url = getWhatsAppURL(targetRegion);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // 8. QR Code Updater
+    function updateQRCode() {
+      const qrBox = document.getElementById('qrcode-box');
+      const targetBadge = document.getElementById('qr-target-badge');
+      const waUrl = getWhatsAppURL(state.region);
+
+      targetBadge.textContent = state.region === 'MX' ? 'TARGET: MX (+52)' : 'TARGET: US (+1)';
+      qrBox.innerHTML = '';
+
+      if (typeof QRCode !== 'undefined') {
+        qrInstance = new QRCode(qrBox, {
+          text: waUrl,
+          width: 96,
+          height: 96,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    // 9. High-Resolution PNG Receipt Generator (HTML5 Canvas)
+    function downloadReceiptPNG() {
+      const isMX = state.region === 'MX';
+      const calc = calculateTotals();
+      const activeItems = CATALOG.filter(item => (state.cart[item.sku] || 0) > 0);
+
+      if (activeItems.length === 0) {
+        showToast(isMX ? 'Agrega al menos 1 vial primero.' : 'Please add at least 1 vial first.');
+        return;
+      }
+
+      const canvas = document.getElementById('receipt-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // White background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top dark slate header block
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, 190);
+
+      // Green accent bar
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(0, 190, W, 10);
+
+      // Logo Badge on Canvas
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, 50, 48, 92, 92, 18, true, false);
+      ctx.font = '800 42px Inter, sans-serif';
+      ctx.fillStyle = '#16a34a';
+      ctx.fillText('P', 68, 109);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('Q', 98, 109);
+
+      // Header Title
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 34px Inter, sans-serif';
+      ctx.fillText('PEPQUICK RESEARCH', 165, 92);
+
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '700 18px JetBrains Mono, monospace';
+      ctx.fillText(isMX ? 'RECIBO DE PEDIDO • MÉXICO (MXN)' : 'OFFICIAL ORDER RECEIPT • USA (USD)', 165, 128);
+
+      // Order Ref & Date Box
+      ctx.fillStyle = '#f8fafc';
+      roundRect(ctx, 50, 230, W - 100, 95, 16, true, true);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 15px Inter, sans-serif';
+      ctx.fillText('ORDER REFERENCE', 80, 268);
+      ctx.fillText('DATE / REGION', 540, 268);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 24px JetBrains Mono, monospace';
+      ctx.fillText(state.orderRef, 80, 304);
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      ctx.fillText(`${todayStr} • ${state.region}`, 540, 304);
+
+      // Customer Note if entered
+      let y = 375;
+      const note = document.getElementById('customer-note').value.trim();
+      if (note) {
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 19px Inter, sans-serif';
+        ctx.fillText(`${isMX ? 'Cliente:' : 'Client:'} ${note}`, 55, y);
+        y += 42;
+      }
+
+      // Column Headers
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 15px Inter, sans-serif';
+      ctx.fillText(isMX ? 'COMPUESTO / VIAL' : 'COMPOUND / SPECIFICATION', 55, y);
+      ctx.fillText(isMX ? 'CANT.' : 'QTY', 580, y);
+      ctx.fillText('TOTAL', 740, y);
+
+      y += 16;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(50, y);
+      ctx.lineTo(W - 50, y);
+      ctx.stroke();
+
+      y += 42;
+
+      // Line Items
+      activeItems.forEach(item => {
+        const qty = state.cart[item.sku];
+        const unitPrice = isMX ? item.priceMXN : item.priceUSD;
+        const name = isMX ? item.name_es : item.name_en;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillText(`${item.sku} — ${name}`, 55, y);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 16px Inter, sans-serif';
+        ctx.fillText(isMX ? item.spec_es : item.spec, 55, y + 26);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 22px JetBrains Mono, monospace';
+        ctx.fillText(`${qty}x`, 585, y + 6);
+        ctx.fillText(formatMoney(qty * unitPrice), 710, y + 6);
+
+        y += 74;
+      });
+
+      // Divider
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(50, y);
+      ctx.lineTo(W - 50, y);
+      ctx.stroke();
+      y += 42;
+
+      // Subtotal
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText(isMX ? 'Subtotal Productos:' : 'Product Subtotal:', 55, y);
+      ctx.font = '700 20px JetBrains Mono, monospace';
+      ctx.fillText(formatMoney(calc.rawSubtotal), 710, y);
+      y += 38;
+
+      // Promo Savings
+      if (calc.totalDiscount > 0) {
+        ctx.fillStyle = '#16a34a';
+        ctx.font = '700 20px Inter, sans-serif';
+        ctx.fillText(isMX ? 'Ahorro Promo Diciembre:' : 'December Promo Savings:', 55, y);
+        ctx.font = '700 20px JetBrains Mono, monospace';
+        ctx.fillText(`-${formatMoney(calc.totalDiscount)}`, 700, y);
+        y += 38;
+      }
+
+      // Shipping
+      ctx.fillStyle = calc.isFreeShipping ? '#16a34a' : '#475569';
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillText(isMX ? 'Envío Refrigerado:' : 'Cold-Pack Shipping:', 55, y);
+      ctx.font = '700 20px JetBrains Mono, monospace';
+      ctx.fillText(calc.isFreeShipping ? (isMX ? 'GRATIS ($0)' : 'FREE ($0.00)') : formatMoney(calc.shipping), 710, y);
+      y += 48;
+
+      // Grand Total Box
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, 50, y, W - 100, 96, 18, true, false);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 24px Inter, sans-serif';
+      ctx.fillText(isMX ? 'TOTAL ESTIMADO' : 'ESTIMATED TOTAL', 80, y + 56);
+
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '800 34px JetBrains Mono, monospace';
+      ctx.fillText(formatMoney(calc.grandTotal), 620, y + 58);
+
+      // Embed QR Code Image onto bottom of receipt if rendered
+      const qrImg = document.querySelector('#qrcode-box img') || document.querySelector('#qrcode-box canvas');
+      if (qrImg) {
+        try {
+          ctx.drawImage(qrImg, 55, H - 185, 130, 130);
+        } catch (e) {
+          // Ignore tainted canvas edge case if any
+        }
+      }
+
+      // Footer Compliance Text on Canvas
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 17px Inter, sans-serif';
+      ctx.fillText(isMX ? 'Escanea para abrir en WhatsApp' : 'Scan QR to open in WhatsApp', 210, H - 140);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 14px Inter, sans-serif';
+      ctx.fillText('FOR LABORATORY & IN-VITRO RESEARCH USE ONLY.', 210, H - 110);
+      ctx.fillText('NOT FOR HUMAN CONSUMPTION • PEPQUICK.COM', 210, H - 88);
+
+      // Trigger PNG Download
+      const link = document.createElement('a');
+      link.download = `${state.orderRef}_PepQuick_Receipt.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      showToast(isMX ? 'Recibo PNG descargado.' : 'Receipt PNG downloaded.');
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    // 10. Copy Order List Fallback (Using execCommand for iFrame compatibility)
+    function copyOrderText() {
+      const text = buildOrderMessage(state.region);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(state.region === 'MX' ? 'Lista copiada al portapapeles.' : 'Order list copied to clipboard.');
+      } catch (err) {
+        showToast('Unable to copy text.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // 11. Interactive Controls & Presets
+    function updateQty(sku, delta) {
+      const current = state.cart[sku] || 0;
+      const next = Math.max(0, Math.min(99, current + delta));
+      state.cart[sku] = next;
+      renderCatalog();
+      renderCart();
+    }
+
+    function addFreeWater() {
+      state.cart.WA10 = (state.cart.WA10 || 0) + 1;
+      renderCatalog();
+      renderCart();
+      showToast(state.region === 'MX' ? '¡WA10 Gratis agregado!' : 'Free WA10 added!');
+    }
+
+    function resetCart() {
+      Object.keys(state.cart).forEach(k => state.cart[k] = 0);
+      state.orderRef = generateOrderRef();
+      document.getElementById('order-ref-display').textContent = state.orderRef;
+      renderCatalog();
+      renderCart();
+    }
+
+    function applyPreset(presetKey) {
+      Object.keys(state.cart).forEach(k => state.cart[k] = 0);
+      if (presetKey === 'rt_starter') {
+        state.cart.RT30 = 1;
+        state.cart.WA10 = 1;
+      } else if (presetKey === 'glow_stack') {
+        state.cart.KLOW80 = 1;
+        state.cart.NJ500 = 1;
+        state.cart.WA10 = 1;
+      } else if (presetKey === 'vip_2pack') {
+        state.cart.RT30 = 2;
+        state.cart.NJ500 = 1;
+        state.cart.WA10 = 1;
+      }
+      renderCatalog();
+      renderCart();
+    }
+
+    function setRegion(region) {
+      state.region = region;
+      const t = I18N[region];
+
+      // Toggle button active styles
+      const btnUS = document.getElementById('btn-region-us');
+      const btnMX = document.getElementById('btn-region-mx');
+
+      if (region === 'US') {
+        btnUS.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm';
+        btnMX.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+      } else {
+        btnMX.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm';
+        btnUS.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+      }
+
+      // Translate static UI labels
+      document.getElementById('top-notice').textContent = t.topNotice;
+      document.getElementById('promo-top-tag').textContent = t.promoTopTag;
+      document.getElementById('header-subtitle').textContent = t.headerSubtitle;
+      document.getElementById('banner-badge').textContent = t.bannerBadge;
+      document.getElementById('banner-title').textContent = t.bannerTitle;
+      document.getElementById('promo-card-1-title').textContent = t.promo1Title;
+      document.getElementById('promo-card-1-desc').textContent = t.promo1Desc;
+      document.getElementById('promo-card-2-title').textContent = t.promo2Title;
+      document.getElementById('promo-card-2-desc').textContent = t.promo2Desc;
+      document.getElementById('promo-card-3-title').textContent = t.promo3Title;
+      document.getElementById('promo-card-3-desc').textContent = t.promo3Desc;
+      document.getElementById('catalog-heading').textContent = t.catalogHeading;
+      document.getElementById('btn-clear-cart').textContent = t.clearCart;
+      document.getElementById('presets-heading').textContent = t.presetsHeading;
+      document.getElementById('preset-1-name').textContent = t.preset1Name;
+      document.getElementById('preset-1-sub').textContent = t.preset1Sub;
+      document.getElementById('preset-2-name').textContent = t.preset2Name;
+      document.getElementById('preset-2-sub').textContent = t.preset2Sub;
+      document.getElementById('preset-3-name').textContent = t.preset3Name;
+      document.getElementById('preset-3-sub').textContent = t.preset3Sub;
+      document.getElementById('receipt-header-tag').textContent = t.receiptHeaderTag;
+      document.getElementById('note-label').textContent = t.noteLabel;
+      document.getElementById('customer-note').placeholder = t.notePlaceholder;
+      document.getElementById('lbl-subtotal').textContent = t.lblSubtotal;
+      document.getElementById('lbl-savings').textContent = t.lblSavings;
+      document.getElementById('lbl-shipping').textContent = t.lblShipping;
+      document.getElementById('lbl-total').textContent = t.lblTotal;
+      document.getElementById('txt-download-png').textContent = t.txtDownloadPng;
+      document.getElementById('txt-copy-order').textContent = t.txtCopyOrder;
+      document.getElementById('qr-title').textContent = t.qrTitle;
+      document.getElementById('qr-desc').textContent = t.qrDesc;
+      document.getElementById('free-water-text').textContent = t.freeWaterNudge;
+      document.getElementById('btn-add-free-water').textContent = t.addFreeWaterBtn;
+      document.getElementById('footer-disclaimer').textContent = t.footerDisclaimer;
+
+      renderCatalog();
+      renderCart();
+    }
+
+    // 12. Config Modal & Toast Helpers
+    function toggleConfigModal() {
+      const modal = document.getElementById('config-modal');
+      if (modal.classList.contains('hidden')) {
+        document.getElementById('cfg-us-num').value = state.usNumber;
+        document.getElementById('cfg-mx-num').value = state.mxNumber;
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function saveConfig() {
+      const usVal = document.getElementById('cfg-us-num').value.replace(/\D/g, '');
+      const mxVal = document.getElementById('cfg-mx-num').value.replace(/\D/g, '');
+      if (usVal) {
+        state.usNumber = usVal;
+        localStorage.setItem('pq_us_wa', usVal);
+      }
+      if (mxVal) {
+        state.mxNumber = mxVal;
+        localStorage.setItem('pq_mx_wa', mxVal);
+      }
+      toggleConfigModal();
+      updateQRCode();
+      showToast('WhatsApp routing numbers updated.');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // Initialize on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('order-ref-display').textContent = state.orderRef;
+      setRegion('US');
+    });
+  </script>
+</body>
+</html>
