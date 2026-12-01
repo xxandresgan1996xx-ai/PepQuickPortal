@@ -523,4 +523,306 @@
           '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
             '<div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
-                '<span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate
+                '<span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">' + item.sku + '</span>' +
+                '<h4 class="text-base font-extrabold text-slate-900">' + name + '</h4>' +
+                '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">' + tag + '</span>' +
+              '</div>' +
+              '<div class="text-xs font-semibold text-slate-600 mt-1">' + spec + '</div>' +
+              '<p class="text-xs text-slate-500 mt-1 leading-relaxed">' + desc + '</p>' +
+            '</div>' +
+            '<div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">' +
+              '<div class="text-left sm:text-right">' +
+                '<div class="font-mono text-lg sm:text-xl font-extrabold text-slate-900">' + formatMoney(unitPrice) + '</div>' +
+                '<div class="text-[11px] text-slate-400 font-medium">' + (isMX ? 'por vial' : 'per vial') + '</div>' +
+              '</div>' +
+              '<div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">' +
+                '<button type="button" onclick="updateQty(\'' + item.sku + '\', -1)" class="w-9 h-9 rounded-lg bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-base flex items-center justify-center">-</button>' +
+                '<span class="w-10 text-center font-mono text-sm font-extrabold text-slate-900">' + qty + '</span>' +
+                '<button type="button" onclick="updateQty(\'' + item.sku + '\', 1)" class="w-9 h-9 rounded-lg bg-green-600 hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center">+</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderCart() {
+      const isMX = state.region === 'MX';
+      const t = I18N[state.region];
+      const calc = calculateTotals(state.region);
+
+      const pct = Math.min(100, Math.round((calc.discountedSubtotal / calc.freeShipThreshold) * 100));
+      document.getElementById('shipping-bar-pct').textContent = pct + '%';
+      document.getElementById('shipping-bar-fill').style.width = pct + '%';
+
+      const barLabel = document.getElementById('shipping-bar-label');
+      if (calc.isFreeShipping) {
+        barLabel.textContent = t.unlockedFreeShip;
+        barLabel.className = 'text-green-700 font-extrabold';
+      } else {
+        const remaining = Math.max(0, calc.freeShipThreshold - calc.discountedSubtotal);
+        barLabel.className = 'text-slate-700';
+        barLabel.textContent = isMX
+          ? 'Agrega ' + formatMoney(remaining) + ' mas para ENVIO GRATIS ($590 MXN de ahorro)'
+          : 'Add ' + formatMoney(remaining) + ' more to unlock FREE Shipping ($30 value)';
+      }
+
+      const nudgeEl = document.getElementById('free-water-nudge');
+      if (calc.eligibleFreeWater && !calc.hasWaterInCart) {
+        nudgeEl.classList.remove('hidden');
+      } else {
+        nudgeEl.classList.add('hidden');
+      }
+
+      const itemsContainer = document.getElementById('receipt-items');
+      const activeItems = CATALOG.filter(function (item) { return (state.cart[item.sku] || 0) > 0; });
+
+      if (activeItems.length === 0) {
+        itemsContainer.innerHTML = '<div class="text-center py-6 text-xs text-slate-400 font-medium">' + t.emptyCart + '</div>';
+      } else {
+        itemsContainer.innerHTML = activeItems.map(function (item) {
+          const qty = state.cart[item.sku];
+          const unitPrice = isMX ? item.priceMXN : item.priceUSD;
+          const lineTotal = qty * unitPrice;
+          const name = isMX ? item.name_es : item.name_en;
+          return '<div class="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-slate-100 last:border-b-0">' +
+            '<div><span class="font-mono font-bold text-slate-900">' + qty + 'x</span> <span class="font-bold text-slate-800">' + item.sku + '</span> <span class="text-slate-500 text-xs">(' + name + ')</span></div>' +
+            '<div class="font-mono font-bold text-slate-900">' + formatMoney(lineTotal) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      const promoBox = document.getElementById('promo-breakdown');
+      if (calc.discounts.length > 0) {
+        promoBox.classList.remove('hidden');
+        promoBox.innerHTML = calc.discounts.map(function (d) {
+          return '<div class="flex items-center justify-between text-xs text-green-700 font-semibold">' +
+            '<span>' + d.label + '</span>' +
+            '<span class="font-mono">-' + formatMoney(d.amount) + '</span>' +
+          '</div>';
+        }).join('');
+      } else {
+        promoBox.classList.add('hidden');
+        promoBox.innerHTML = '';
+      }
+
+      document.getElementById('val-subtotal').textContent = formatMoney(calc.rawSubtotal);
+
+      const savingsRow = document.getElementById('row-savings');
+      if (calc.totalDiscount > 0) {
+        savingsRow.classList.remove('hidden');
+        document.getElementById('val-savings').textContent = '-' + formatMoney(calc.totalDiscount);
+      } else {
+        savingsRow.classList.add('hidden');
+      }
+
+      const shipEl = document.getElementById('val-shipping');
+      shipEl.textContent = calc.isFreeShipping ? t.freeText : formatMoney(calc.shipping);
+      shipEl.className = calc.isFreeShipping ? 'font-mono font-extrabold text-green-600' : 'font-mono font-semibold text-slate-800';
+
+      document.getElementById('val-total').textContent = formatMoney(calc.grandTotal);
+      document.getElementById('val-alt-currency').textContent = isMX
+        ? '~ $' + calc.altTotal + ' USD'
+        : '~ $' + calc.altTotal.toLocaleString('en-US') + ' MXN';
+
+      updateQRCode();
+    }
+
+    function buildOrderMessage(targetRegion) {
+      const reg = targetRegion || state.region;
+      const isMX = reg === 'MX';
+      const calc = calculateTotals(reg);
+      const noteEl = document.getElementById('customer-note');
+      const note = noteEl ? noteEl.value.trim() : '';
+      const activeItems = CATALOG.filter(function (item) { return (state.cart[item.sku] || 0) > 0; });
+
+      if (activeItems.length === 0) {
+        return isMX
+          ? 'Hola PEPQUICK RESEARCH, me gustaria informacion sobre su catalogo actual.'
+          : 'Hi PEPQUICK RESEARCH, I would like to inquire about your current research catalog.';
+      }
+
+      const lines = [];
+      lines.push(isMX ? '*PEPQUICK RESEARCH - PEDIDO / COTIZACION*' : '*PEPQUICK RESEARCH - RESEARCH ORDER INQUIRY*');
+      lines.push('Ref: *' + state.orderRef + '* (' + reg + ')');
+      if (note) {
+        lines.push((isMX ? 'Cliente' : 'Client') + ': ' + note);
+      }
+      lines.push('------------------------');
+
+      activeItems.forEach(function (item) {
+        const qty = state.cart[item.sku];
+        const unitPrice = isMX ? item.priceMXN : item.priceUSD;
+        const name = isMX ? item.name_es : item.name_en;
+        lines.push('- ' + qty + 'x *' + item.sku + '* (' + name + ') - ' + formatMoney(qty * unitPrice, reg));
+      });
+
+      lines.push('------------------------');
+      lines.push('Subtotal: ' + formatMoney(calc.rawSubtotal, reg));
+
+      if (calc.totalDiscount > 0) {
+        lines.push((isMX ? 'Ahorro Promo Dic' : 'Dec Promo Savings') + ': -' + formatMoney(calc.totalDiscount, reg));
+      }
+
+      lines.push((isMX ? 'Envio' : 'Shipping') + ': ' + (calc.isFreeShipping ? (isMX ? 'GRATIS ($0)' : 'FREE ($0.00)') : formatMoney(calc.shipping, reg)));
+      lines.push('*' + (isMX ? 'TOTAL ESTIMADO' : 'ESTIMATED TOTAL') + ': ' + formatMoney(calc.grandTotal, reg) + '*');
+      lines.push('------------------------');
+      lines.push(isMX
+        ? 'Por favor confirmenme disponibilidad y metodos de pago.'
+        : 'Please confirm batch availability and payment instructions.');
+
+      return lines.join('\n');
+    }
+
+    function getWhatsAppURL(targetRegion) {
+      const reg = targetRegion || state.region;
+      const phone = reg === 'MX' ? state.mxNumber : state.usNumber;
+      const cleanPhone = String(phone).replace(/\D/g, '');
+      const text = encodeURIComponent(buildOrderMessage(reg));
+      return 'https://wa.me/' + cleanPhone + '?text=' + text;
+    }
+
+    function sendWhatsApp(targetRegion) {
+      if (state.region !== targetRegion) {
+        setRegion(targetRegion);
+      }
+      const url = getWhatsAppURL(targetRegion);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function updateQRCode() {
+      const qrImg = document.getElementById('qr-img');
+      const targetBadge = document.getElementById('qr-target-badge');
+      const waUrl = getWhatsAppURL(state.region);
+      targetBadge.textContent = state.region === 'MX' ? 'TARGET: MX (+52)' : 'TARGET: US (+1)';
+      if (qrImg) {
+        qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(waUrl);
+      }
+    }
+
+    function copyOrderText() {
+      const text = buildOrderMessage(state.region);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(state.region === 'MX' ? 'Lista copiada al portapapeles.' : 'Order list copied to clipboard.');
+      } catch (err) {
+        showToast('Unable to copy text.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function updateQty(sku, delta) {
+      const current = state.cart[sku] || 0;
+      state.cart[sku] = Math.max(0, Math.min(99, current + delta));
+      renderCatalog();
+      renderCart();
+    }
+
+    function addFreeWater() {
+      state.cart.WA10 = (state.cart.WA10 || 0) + 1;
+      renderCatalog();
+      renderCart();
+      showToast(state.region === 'MX' ? 'WA10 Gratis agregado!' : 'Free WA10 added!');
+    }
+
+    function resetCart() {
+      Object.keys(state.cart).forEach(function (k) { state.cart[k] = 0; });
+      state.orderRef = 'PQ-2612-' + Math.floor(1000 + Math.random() * 9000);
+      const refEl = document.getElementById('order-ref-display');
+      if (refEl) refEl.textContent = state.orderRef;
+      renderCatalog();
+      renderCart();
+    }
+
+    function applyPreset(presetKey) {
+      Object.keys(state.cart).forEach(function (k) { state.cart[k] = 0; });
+      if (presetKey === 'rt_starter') {
+        state.cart.RT30 = 1;
+        state.cart.WA10 = 1;
+      } else if (presetKey === 'glow_stack') {
+        state.cart.KLOW80 = 1;
+        state.cart.NJ500 = 1;
+        state.cart.WA10 = 1;
+      } else if (presetKey === 'vip_2pack') {
+        state.cart.RT30 = 2;
+        state.cart.NJ500 = 1;
+        state.cart.WA10 = 1;
+      }
+      renderCatalog();
+      renderCart();
+    }
+
+    function setRegion(region) {
+      state.region = region;
+      const t = I18N[region];
+      const btnUS = document.getElementById('btn-region-us');
+      const btnMX = document.getElementById('btn-region-mx');
+
+      if (region === 'US') {
+        btnUS.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm';
+        btnMX.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        btnMX.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm';
+        btnUS.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+      }
+
+      document.getElementById('top-notice').textContent = t.topNotice;
+      document.getElementById('promo-top-tag').textContent = t.promoTopTag;
+      document.getElementById('header-subtitle').textContent = t.headerSubtitle;
+      document.getElementById('banner-badge').textContent = t.bannerBadge;
+      document.getElementById('banner-title').textContent = t.bannerTitle;
+      document.getElementById('promo-card-1-title').textContent = t.promo1Title;
+      document.getElementById('promo-card-1-desc').textContent = t.promo1Desc;
+      document.getElementById('promo-card-2-title').textContent = t.promo2Title;
+      document.getElementById('promo-card-2-desc').textContent = t.promo2Desc;
+      document.getElementById('promo-card-3-title').textContent = t.promo3Title;
+      document.getElementById('promo-card-3-desc').textContent = t.promo3Desc;
+      document.getElementById('catalog-heading').textContent = t.catalogHeading;
+      document.getElementById('btn-clear-cart').textContent = t.clearCart;
+      document.getElementById('presets-heading').textContent = t.presetsHeading;
+      document.getElementById('preset-1-name').textContent = t.preset1Name;
+      document.getElementById('preset-1-sub').textContent = t.preset1Sub;
+      document.getElementById('preset-2-name').textContent = t.preset2Name;
+      document.getElementById('preset-2-sub').textContent = t.preset2Sub;
+      document.getElementById('preset-3-name').textContent = t.preset3Name;
+      document.getElementById('preset-3-sub').textContent = t.preset3Sub;
+      document.getElementById('receipt-header-tag').textContent = t.receiptHeaderTag;
+      document.getElementById('note-label').textContent = t.noteLabel;
+      document.getElementById('customer-note').placeholder = t.notePlaceholder;
+      document.getElementById('lbl-subtotal').textContent = t.lblSubtotal;
+      document.getElementById('lbl-savings').textContent = t.lblSavings;
+      document.getElementById('lbl-shipping').textContent = t.lblShipping;
+      document.getElementById('lbl-total').textContent = t.lblTotal;
+      document.getElementById('txt-copy-order').textContent = t.txtCopyOrder;
+      document.getElementById('qr-title').textContent = t.qrTitle;
+      document.getElementById('qr-desc').textContent = t.qrDesc;
+      document.getElementById('free-water-text').textContent = t.freeWaterNudge;
+      document.getElementById('btn-add-free-water').textContent = t.addFreeWaterBtn;
+      document.getElementById('footer-disclaimer').textContent = t.footerDisclaimer;
+
+      renderCatalog();
+      renderCart();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    document.getElementById('order-ref-display').textContent = state.orderRef;
+    setRegion('US');
+  </script>
+</body>
+</html>
