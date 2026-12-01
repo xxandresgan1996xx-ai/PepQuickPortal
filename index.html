@@ -335,25 +335,66 @@
       </div>
     </div>
     
-<!-- Current Stock & Inquiry Portal Card -->
-<section class="card stock-portal-card" style="margin: 1.5rem 0; padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(16, 185, 129, 0.25); background: rgba(15, 23, 42, 0.65);">
+<!-- Current Stock & Inquiry Portal Card (Transparent Background + EN/ES Sync) -->
+<section class="card stock-portal-card" style="margin: 1.5rem 0; padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(16, 185, 129, 0.35); background: transparent;">
   <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
     <div>
-      <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #10b981; margin-bottom: 0.35rem;">
+      <span
+        data-i18n="stock_badge"
+        data-en="US &amp; MX Live Availability"
+        data-es="Disponibilidad en Vivo EE. UU. y MX"
+        style="display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #10b981; margin-bottom: 0.35rem;">
         US &amp; MX Live Availability
       </span>
-      <h2 style="margin: 0 0 0.4rem 0; font-size: 1.25rem; font-weight: 700;">
+      <h2
+        data-i18n="stock_title"
+        data-en="Current Stock &amp; Inquiry Portal"
+        data-es="Directorio de Inventario y Consultas"
+        style="margin: 0 0 0.4rem 0; font-size: 1.25rem; font-weight: 700;">
         Current Stock &amp; Inquiry Portal
       </h2>
-      <p style="margin: 0; font-size: 0.92rem; opacity: 0.85; max-width: 540px;">
+      <p
+        data-i18n="stock_desc"
+        data-en="View current batch availability, build an itemized inquiry list, and send directly to our US (+1) or Mexico (+52) WhatsApp desk."
+        data-es="Consulta la disponibilidad actual por lote, arma tu lista detallada y envíala directamente a nuestro WhatsApp de EE. UU. (+1) o México (+52)."
+        style="margin: 0; font-size: 0.92rem; opacity: 0.85; max-width: 540px;">
         View current batch availability, build an itemized inquiry list, and send directly to our US (+1) or Mexico (+52) WhatsApp desk.
       </p>
     </div>
-    <a href="/order/" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-radius: 10px; background: #10b981; color: #052e16; font-weight: 700; font-size: 0.95rem; text-decoration: none; white-space: nowrap;">
+    <a
+      href="/order/"
+      data-i18n="stock_cta"
+      data-en="Open Stock Directory →"
+      data-es="Abrir Directorio →"
+      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-radius: 10px; background: #10b981; color: #052e16; font-weight: 700; font-size: 0.95rem; text-decoration: none; white-space: nowrap;">
       Open Stock Directory &rarr;
     </a>
   </div>
-</section>    
+</section>
+
+<script>
+  // Auto-syncs card text whenever your page's language changes (via <html lang="es"> or ES/EN button clicks)
+  (function () {
+    function syncStockCardLang() {
+      const htmlLang = (document.documentElement.lang || '').toLowerCase();
+      const storedLang = (localStorage.getItem('lang') || localStorage.getItem('language') || '').toLowerCase();
+      const isEs = htmlLang.startsWith('es') || storedLang.startsWith('es');
+      document.querySelectorAll('.stock-portal-card [data-en]').forEach(el => {
+        el.textContent = isEs ? el.getAttribute('data-es') : el.getAttribute('data-en');
+      });
+    }
+
+    // Watch for changes to <html lang="...">
+    new MutationObserver(syncStockCardLang).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang']
+    });
+
+    // Also run on clicks (covers custom JS language toggle buttons) and initial load
+    document.addEventListener('click', () => setTimeout(syncStockCardLang, 50));
+    syncStockCardLang();
+  })();
+</script>
     
 <!-- Social Media Communities -->
 <div class="social-section" style="margin-top: 2rem;">
