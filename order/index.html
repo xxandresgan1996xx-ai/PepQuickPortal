@@ -165,13 +165,23 @@
             </div>
           </div>
 
-          <!-- Customer Note -->
-          <div class="px-5 pt-4 pb-2 bg-slate-50/70 border-b border-slate-100">
-            <label for="customer-note" id="note-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Customer Name / City or State (Optional)
-            </label>
-            <input type="text" id="customer-note" oninput="renderCart()" placeholder="e.g., Alex M. - Austin, TX or Monterrey, NL"
-              class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          <!-- Customer Note & Region-Specific Payment Method -->
+          <div class="px-5 pt-4 pb-3 bg-slate-50/70 border-b border-slate-100 space-y-3">
+            <div>
+              <label for="customer-note" id="note-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Customer Name / City or State (Optional)
+              </label>
+              <input type="text" id="customer-note" oninput="renderCart()" placeholder="e.g., Alex M. - Austin, TX"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+            </div>
+
+            <!-- Payment Method Selector (Region-Isolated + Crypto in Both) -->
+            <div>
+              <div id="payment-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Preferred Payment Method
+              </div>
+              <div id="payment-options" class="grid grid-cols-2 gap-2"></div>
+            </div>
           </div>
 
           <!-- Line Items & Totals -->
@@ -329,8 +339,21 @@
       }
     ];
 
+    const PAYMENT_METHODS = {
+      US: [
+        { id: 'zelle', label: 'Zelle', sub: 'Instant US Bank' },
+        { id: 'crypto', label: 'Crypto (USDC / USDT)', sub: 'Solana / Polygon / Arbitrum' }
+      ],
+      MX: [
+        { id: 'spei', label: 'Transferencia SPEI', sub: 'CLABE Interbancaria 24/7' },
+        { id: 'oxxo', label: 'Deposito OXXO', sub: 'Efectivo a Tarjeta / CLABE' },
+        { id: 'crypto', label: 'Cripto (USDC / USDT)', sub: 'Solana / Polygon / Arbitrum' }
+      ]
+    };
+
     const state = {
       region: 'US',
+      payment: 'zelle',
       cart: { RT30: 1, KLOW80: 0, TR10: 0, NJ500: 0, WA10: 1 },
       orderRef: 'PQ-2612-' + Math.floor(1000 + Math.random() * 9000),
       usNumber: DEFAULT_CONFIG.US_WHATSAPP_NUMBER,
@@ -362,6 +385,7 @@
         receiptHeaderTag: 'OFFICIAL INQUIRY RECEIPT',
         noteLabel: 'Customer Name / City & State (Optional)',
         notePlaceholder: 'e.g., Alex M. - Austin, TX',
+        paymentLabel: 'Preferred Payment Method (US)',
         lblSubtotal: 'Product Subtotal',
         lblSavings: 'December Promo Savings',
         lblShipping: 'Flat Cold-Pack Shipping',
@@ -400,6 +424,7 @@
         receiptHeaderTag: 'RECIBO OFICIAL DE COTIZACION',
         noteLabel: 'Nombre / Ciudad y Estado (Opcional)',
         notePlaceholder: 'ej., Carlos R. - Monterrey, NL',
+        paymentLabel: 'Metodo de Pago Preferido (MX)',
         lblSubtotal: 'Subtotal de Productos',
         lblSavings: 'Ahorro Promo Diciembre',
         lblShipping: 'Envio Refrigerado Estandar',
@@ -415,6 +440,36 @@
         footerDisclaimer: 'Todos los compuestos listados estan destinados estrictamente para investigacion de laboratorio, analisis e in-vitro. No aptos para uso humano ni veterinario.'
       }
     };
+
+    function renderPaymentOptions() {
+      const container = document.getElementById('payment-options');
+      const methods = PAYMENT_METHODS[state.region];
+      container.className = methods.length === 3 ? 'grid grid-cols-1 sm:grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2';
+
+      container.innerHTML = methods.map(function (m) {
+        const active = state.payment === m.id;
+        const cls = active
+          ? 'border-green-600 bg-green-50 text-slate-900 ring-1 ring-green-600'
+          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300';
+        return '<button type="button" onclick="setPayment(\'' + m.id + '\')" class="px-2.5 py-2 rounded-xl border text-left transition-all ' + cls + '">' +
+          '<div class="text-xs font-extrabold text-slate-900">' + m.label + '</div>' +
+          '<div class="text-[10px] text-slate-500 leading-tight mt-0.5">' + m.sub + '</div>' +
+        '</button>';
+      }).join('');
+    }
+
+    function setPayment(methodId) {
+      state.payment = methodId;
+      renderPaymentOptions();
+      updateQRCode();
+    }
+
+    function getSelectedPaymentLabel(targetRegion) {
+      const reg = targetRegion || state.region;
+      const list = PAYMENT_METHODS[reg];
+      const found = list.find(function (m) { return m.id === state.payment; });
+      return found ? found.label : list[0].label;
+    }
 
     function calculateTotals(targetRegion) {
       const reg = targetRegion || state.region;
@@ -634,6 +689,7 @@
       const calc = calculateTotals(reg);
       const noteEl = document.getElementById('customer-note');
       const note = noteEl ? noteEl.value.trim() : '';
+      const payLabel = getSelectedPaymentLabel(reg);
       const activeItems = CATALOG.filter(function (item) { return (state.cart[item.sku] || 0) > 0; });
 
       if (activeItems.length === 0) {
@@ -648,6 +704,7 @@
       if (note) {
         lines.push((isMX ? 'Cliente' : 'Client') + ': ' + note);
       }
+      lines.push((isMX ? 'Pago' : 'Payment') + ': *' + payLabel + '*');
       lines.push('------------------------');
 
       activeItems.forEach(function (item) {
@@ -668,8 +725,8 @@
       lines.push('*' + (isMX ? 'TOTAL ESTIMADO' : 'ESTIMATED TOTAL') + ': ' + formatMoney(calc.grandTotal, reg) + '*');
       lines.push('------------------------');
       lines.push(isMX
-        ? 'Por favor confirmenme disponibilidad y metodos de pago.'
-        : 'Please confirm batch availability and payment instructions.');
+        ? 'Por favor envienme los datos de pago (' + payLabel + ') y confirmacion.'
+        : 'Please send ' + payLabel + ' payment details and confirm availability.');
 
       return lines.join('\n');
     }
@@ -760,6 +817,11 @@
 
     function setRegion(region) {
       state.region = region;
+      // Keep crypto if selected, otherwise default to region's primary bank rail
+      if (state.payment !== 'crypto') {
+        state.payment = region === 'MX' ? 'spei' : 'zelle';
+      }
+
       const t = I18N[region];
       const btnUS = document.getElementById('btn-region-us');
       const btnMX = document.getElementById('btn-region-mx');
@@ -795,6 +857,7 @@
       document.getElementById('receipt-header-tag').textContent = t.receiptHeaderTag;
       document.getElementById('note-label').textContent = t.noteLabel;
       document.getElementById('customer-note').placeholder = t.notePlaceholder;
+      document.getElementById('payment-label').textContent = t.paymentLabel;
       document.getElementById('lbl-subtotal').textContent = t.lblSubtotal;
       document.getElementById('lbl-savings').textContent = t.lblSavings;
       document.getElementById('lbl-shipping').textContent = t.lblShipping;
@@ -806,6 +869,7 @@
       document.getElementById('btn-add-free-water').textContent = t.addFreeWaterBtn;
       document.getElementById('footer-disclaimer').textContent = t.footerDisclaimer;
 
+      renderPaymentOptions();
       renderCatalog();
       renderCart();
     }
