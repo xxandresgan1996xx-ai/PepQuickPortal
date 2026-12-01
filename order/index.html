@@ -171,11 +171,11 @@
               <label for="customer-note" id="note-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Customer Name / City or State (Optional)
               </label>
-              <input type="text" id="customer-note" oninput="renderCart()" placeholder="e.g., Alex M. - Austin, TX"
+              <input type="text" id="customer-note" oninput="renderCart()" placeholder="e.g., Alex M. - Austin, TX or Monterrey, NL"
                 class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
             </div>
 
-            <!-- Payment Method Selector (Region-Isolated + Crypto in Both) -->
+            <!-- Payment Method Selector (Region-Isolated + 5% Crypto Discount in Both) -->
             <div>
               <div id="payment-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Preferred Payment Method
@@ -196,7 +196,7 @@
                 <span id="val-subtotal" class="font-mono font-semibold">$0.00</span>
               </div>
               <div id="row-savings" class="hidden flex justify-between text-green-600 font-semibold">
-                <span id="lbl-savings">December Promo Savings</span>
+                <span id="lbl-savings">Promo &amp; Payment Savings</span>
                 <span id="val-savings" class="font-mono">-$0.00</span>
               </div>
               <div class="flex justify-between text-slate-600">
@@ -341,13 +341,13 @@
 
     const PAYMENT_METHODS = {
       US: [
-        { id: 'zelle', label: 'Zelle', sub: 'Instant US Bank' },
-        { id: 'crypto', label: 'Crypto (USDC / USDT)', sub: 'Solana / Polygon / Arbitrum' }
+        { id: 'zelle', label: 'Zelle', sub: 'Instant US Bank', badge: '' },
+        { id: 'crypto', label: 'Crypto (USDC / USDT)', sub: 'Solana / Polygon / Arbitrum', badge: '-5% OFF' }
       ],
       MX: [
-        { id: 'spei', label: 'Transferencia SPEI', sub: 'CLABE Interbancaria 24/7' },
-        { id: 'oxxo', label: 'Deposito OXXO', sub: 'Efectivo a Tarjeta / CLABE' },
-        { id: 'crypto', label: 'Cripto (USDC / USDT)', sub: 'Solana / Polygon / Arbitrum' }
+        { id: 'spei', label: 'Transferencia SPEI', sub: 'CLABE Interbancaria 24/7', badge: '' },
+        { id: 'oxxo', label: 'Deposito OXXO', sub: 'Efectivo a Tarjeta / CLABE', badge: '' },
+        { id: 'crypto', label: 'Cripto (USDC / USDT)', sub: 'Solana / Polygon / Arbitrum', badge: '-5% OFF' }
       ]
     };
 
@@ -387,7 +387,7 @@
         notePlaceholder: 'e.g., Alex M. - Austin, TX',
         paymentLabel: 'Preferred Payment Method (US)',
         lblSubtotal: 'Product Subtotal',
-        lblSavings: 'December Promo Savings',
+        lblSavings: 'Promo & Payment Savings',
         lblShipping: 'Flat Cold-Pack Shipping',
         lblTotal: 'ESTIMATED TOTAL',
         freeText: 'FREE ($0.00)',
@@ -426,7 +426,7 @@
         notePlaceholder: 'ej., Carlos R. - Monterrey, NL',
         paymentLabel: 'Metodo de Pago Preferido (MX)',
         lblSubtotal: 'Subtotal de Productos',
-        lblSavings: 'Ahorro Promo Diciembre',
+        lblSavings: 'Ahorro Promo y Pago',
         lblShipping: 'Envio Refrigerado Estandar',
         lblTotal: 'TOTAL ESTIMADO',
         freeText: 'GRATIS ($0 MXN)',
@@ -451,8 +451,11 @@
         const cls = active
           ? 'border-green-600 bg-green-50 text-slate-900 ring-1 ring-green-600'
           : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300';
+        const badgeHtml = m.badge
+          ? '<span class="ml-1 inline-block px-1.5 py-0.5 rounded bg-green-600 text-white text-[9px] font-extrabold tracking-wide">' + m.badge + '</span>'
+          : '';
         return '<button type="button" onclick="setPayment(\'' + m.id + '\')" class="px-2.5 py-2 rounded-xl border text-left transition-all ' + cls + '">' +
-          '<div class="text-xs font-extrabold text-slate-900">' + m.label + '</div>' +
+          '<div class="text-xs font-extrabold text-slate-900 flex items-center justify-between gap-1"><span>' + m.label + '</span>' + badgeHtml + '</div>' +
           '<div class="text-[10px] text-slate-500 leading-tight mt-0.5">' + m.sub + '</div>' +
         '</button>';
       }).join('');
@@ -461,14 +464,18 @@
     function setPayment(methodId) {
       state.payment = methodId;
       renderPaymentOptions();
-      updateQRCode();
+      renderCart();
+      if (methodId === 'crypto') {
+        showToast(state.region === 'MX' ? 'Descuento 5% Cripto aplicado!' : '5% Crypto Discount applied!');
+      }
     }
 
     function getSelectedPaymentLabel(targetRegion) {
       const reg = targetRegion || state.region;
       const list = PAYMENT_METHODS[reg];
       const found = list.find(function (m) { return m.id === state.payment; });
-      return found ? found.label : list[0].label;
+      if (!found) return list[0].label;
+      return found.badge ? found.label + ' (' + found.badge + ')' : found.label;
     }
 
     function calculateTotals(targetRegion) {
@@ -486,6 +493,7 @@
       const discounts = [];
       let totalDiscount = 0;
 
+      // Promo 1: Free 1x WA10 when buying any peptide
       const peptideCount = (c.RT30 || 0) + (c.KLOW80 || 0) + (c.TR10 || 0);
       const eligibleFreeWater = peptideCount > 0;
       if (eligibleFreeWater && (c.WA10 || 0) > 0) {
@@ -497,6 +505,7 @@
         });
       }
 
+      // Promo 2: Loyalty 2-Pack on $80 vials
       const count80Tier = (c.RT30 || 0) + (c.KLOW80 || 0);
       const pairs80 = Math.floor(count80Tier / 2);
       if (pairs80 > 0) {
@@ -508,6 +517,7 @@
         });
       }
 
+      // Promo 3: Glow & Energy Stack (KLOW80 + NJ500)
       const glowStacks = Math.min(c.KLOW80 || 0, c.NJ500 || 0);
       if (glowStacks > 0) {
         const stackDiscount = glowStacks * (isMX ? 200 : 10);
@@ -518,7 +528,28 @@
         });
       }
 
-      const discountedSubtotal = Math.max(0, rawSubtotal - totalDiscount);
+      const postPromoSubtotal = Math.max(0, rawSubtotal - totalDiscount);
+
+      // Promo 4: 5% Crypto Discount on product subtotal
+      if (state.payment === 'crypto' && postPromoSubtotal > 0) {
+        const cryptoDiscount = isMX
+          ? Math.round(postPromoSubtotal * 0.05)
+          : Number((postPromoSubtotal * 0.05).toFixed(2));
+        if (cryptoDiscount > 0) {
+          totalDiscount = isMX
+            ? totalDiscount + cryptoDiscount
+            : Number((totalDiscount + cryptoDiscount).toFixed(2));
+          discounts.push({
+            label: isMX ? 'Descuento Pago Cripto (5%)' : 'Crypto Payment Discount (5%)',
+            amount: cryptoDiscount
+          });
+        }
+      }
+
+      const discountedSubtotal = Math.max(0, isMX
+        ? rawSubtotal - totalDiscount
+        : Number((rawSubtotal - totalDiscount).toFixed(2)));
+
       const freeShipThreshold = isMX ? 2950 : 150;
       const baseShipping = isMX ? 590 : 30;
       let shipping = 0;
@@ -533,7 +564,10 @@
         }
       }
 
-      const grandTotal = discountedSubtotal + shipping;
+      const grandTotal = isMX
+        ? discountedSubtotal + shipping
+        : Number((discountedSubtotal + shipping).toFixed(2));
+
       const altTotal = isMX
         ? Math.round(grandTotal / DEFAULT_CONFIG.EXCHANGE_RATE_MXN)
         : Math.round(grandTotal * DEFAULT_CONFIG.EXCHANGE_RATE_MXN);
@@ -556,7 +590,7 @@
     function formatMoney(amount, region) {
       const reg = region || state.region;
       if (reg === 'MX') {
-        return '$' + amount.toLocaleString('en-US') + ' MXN';
+        return '$' + Math.round(amount).toLocaleString('en-US') + ' MXN';
       }
       return '$' + amount.toFixed(2);
     }
@@ -718,7 +752,7 @@
       lines.push('Subtotal: ' + formatMoney(calc.rawSubtotal, reg));
 
       if (calc.totalDiscount > 0) {
-        lines.push((isMX ? 'Ahorro Promo Dic' : 'Dec Promo Savings') + ': -' + formatMoney(calc.totalDiscount, reg));
+        lines.push((isMX ? 'Ahorro Total' : 'Total Savings') + ': -' + formatMoney(calc.totalDiscount, reg));
       }
 
       lines.push((isMX ? 'Envio' : 'Shipping') + ': ' + (calc.isFreeShipping ? (isMX ? 'GRATIS ($0)' : 'FREE ($0.00)') : formatMoney(calc.shipping, reg)));
@@ -817,7 +851,6 @@
 
     function setRegion(region) {
       state.region = region;
-      // Keep crypto if selected, otherwise default to region's primary bank rail
       if (state.payment !== 'crypto') {
         state.payment = region === 'MX' ? 'spei' : 'zelle';
       }
