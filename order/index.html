@@ -532,8 +532,8 @@
     };
 
     // 4. Pricing & December Promo Calculation Engine
-    function calculateTotals() {
-      const isMX = state.region === 'MX';
+    function calculateTotals(targetRegion = state.region) {
+      const isMX = targetregion === 'MX';
       const c = state.cart;
 
       let rawSubtotal = 0;
@@ -831,7 +831,7 @@
     // 7. Formatted Message Builder for WhatsApp & Clipboard
     function buildOrderMessage(targetRegion = state.region) {
       const isMX = targetRegion === 'MX';
-      const calc = calculateTotals();
+      const calc = calculateTotals(targetRegion);
       const note = document.getElementById('customer-note').value.trim();
       const activeItems = CATALOG.filter(item => (state.cart[item.sku] || 0) > 0);
 
@@ -882,10 +882,13 @@
       return `https://wa.me/${cleanPhone}?text=${text}`;
     }
 
-    function sendWhatsApp(targetRegion) {
-      const url = getWhatsAppURL(targetRegion);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
+function sendWhatsApp(targetRegion) {
+  if (state.region !== targetRegion) {
+    setRegion(targetRegion);
+  }
+  const url = getWhatsAppURL(targetRegion);
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
 
     // 8. QR Code Updater
     function updateQRCode() {
