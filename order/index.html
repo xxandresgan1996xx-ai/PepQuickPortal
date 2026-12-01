@@ -27,7 +27,10 @@
     const DEFAULT_CONFIG = {
       US_WHATSAPP_NUMBER: "1",
       MX_WHATSAPP_NUMBER: "526562018193",
-      EXCHANGE_RATE_MXN: 19.65
+      EXCHANGE_RATE_MXN: 19.65,
+      // REGION AVAILABILITY SWITCHES (Set to false to pause orders for that region)
+      US_AVAILABLE: true,
+      MX_AVAILABLE: true
     };
   </script>
 
@@ -72,6 +75,17 @@
 
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Region Paused Alert Banner (Hidden when active region is available) -->
+    <div id="region-paused-banner" class="hidden mb-6 bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-4 shadow-xs flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-extrabold text-sm shrink-0">!</span>
+        <div>
+          <div id="paused-title" class="text-xs sm:text-sm font-extrabold">US Orders Temporarily Paused</div>
+          <div id="paused-desc" class="text-xs text-amber-800 mt-0.5">US dispatch is currently offline for inventory/payment maintenance. Please check back shortly.</div>
+        </div>
+      </div>
+    </div>
 
     <!-- Promo Highlight Banner -->
     <section class="mb-6 bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-800">
@@ -175,7 +189,7 @@
                 class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
             </div>
 
-            <!-- Payment Method Selector (Region-Isolated + 5% Crypto Discount in Both) -->
+            <!-- Payment Method Selector -->
             <div>
               <div id="payment-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Preferred Payment Method
@@ -231,7 +245,7 @@
             </div>
 
             <!-- Scannable QR Code -->
-            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div id="qr-container" class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
               <div class="bg-white p-1.5 rounded-lg border border-slate-200 shrink-0">
                 <img id="qr-img" src="" alt="WhatsApp Order QR" width="88" height="88" class="block" />
               </div>
@@ -351,9 +365,12 @@
       ]
     };
 
+    // Auto-select available region on load
+    const initialRegion = (!DEFAULT_CONFIG.US_AVAILABLE && DEFAULT_CONFIG.MX_AVAILABLE) ? 'MX' : 'US';
+
     const state = {
-      region: 'US',
-      payment: 'zelle',
+      region: initialRegion,
+      payment: initialRegion === 'MX' ? 'spei' : 'zelle',
       cart: { RT30: 1, KLOW80: 0, TR10: 0, NJ500: 0, WA10: 1 },
       orderRef: 'PQ-2612-' + Math.floor(1000 + Math.random() * 9000),
       usNumber: DEFAULT_CONFIG.US_WHATSAPP_NUMBER,
@@ -440,6 +457,71 @@
         footerDisclaimer: 'Todos los compuestos listados estan destinados estrictamente para investigacion de laboratorio, analisis e in-vitro. No aptos para uso humano ni veterinario.'
       }
     };
+
+    function isRegionEnabled(reg) {
+      return reg === 'MX' ? DEFAULT_CONFIG.MX_AVAILABLE : DEFAULT_CONFIG.US_AVAILABLE;
+    }
+
+    function updateAvailabilityUI() {
+      const usOk = DEFAULT_CONFIG.US_AVAILABLE;
+      const mxOk = DEFAULT_CONFIG.MX_AVAILABLE;
+      const activeOk = isRegionEnabled(state.region);
+
+      // Update Region Switcher Labels
+      const btnUS = document.getElementById('btn-region-us');
+      const btnMX = document.getElementById('btn-region-mx');
+      btnUS.textContent = usOk ? 'US (USD)' : 'US (Paused)';
+      btnMX.textContent = mxOk ? 'MX (MXN)' : 'MX (Pausado)';
+
+      // Top Alert Banner when active region is paused
+      const pausedBanner = document.getElementById('region-paused-banner');
+      if (!activeOk) {
+        pausedBanner.classList.remove('hidden');
+        if (state.region === 'MX') {
+          document.getElementById('paused-title').textContent = 'Pedidos Mexico Temporalmente Pausados';
+          document.getElementById('paused-desc').textContent = 'Los envios y pagos en Mexico estan temporalmente en pausa por mantenimiento de inventario/pagos.';
+        } else {
+          document.getElementById('paused-title').textContent = 'US Orders Temporarily Paused';
+          document.getElementById('paused-desc').textContent = 'US dispatch and payment processing are temporarily paused for stock/payment maintenance.';
+        }
+      } else {
+        pausedBanner.classList.add('hidden');
+      }
+
+      // US WhatsApp Button State
+      const waUsBtn = document.getElementById('btn-wa-us');
+      const waUsTxt = document.getElementById('txt-wa-us');
+      if (usOk) {
+        waUsBtn.disabled = false;
+        waUsBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2';
+        waUsTxt.textContent = 'Send Order to US WhatsApp (+1)';
+      } else {
+        waUsBtn.disabled = true;
+        waUsBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+        waUsTxt.textContent = 'US Orders Temporarily Unavailable';
+      }
+
+      // MX WhatsApp Button State
+      const waMxBtn = document.getElementById('btn-wa-mx');
+      const waMxTxt = document.getElementById('txt-wa-mx');
+      if (mxOk) {
+        waMxBtn.disabled = false;
+        waMxBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2';
+        waMxTxt.textContent = 'Enviar Pedido a WhatsApp MX (+52)';
+      } else {
+        waMxBtn.disabled = true;
+        waMxBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+        waMxTxt.textContent = 'Pedidos MX Temporalmente Pausados';
+      }
+
+      // Hide QR code if the currently selected region is unavailable
+      const qrBox = document.getElementById('qr-container');
+      if (activeOk) {
+        qrBox.classList.remove('hidden');
+      } else {
+        qrBox.classList.add('hidden');
+      }
+    }
 
     function renderPaymentOptions() {
       const container = document.getElementById('payment-options');
@@ -774,6 +856,10 @@
     }
 
     function sendWhatsApp(targetRegion) {
+      if (!isRegionEnabled(targetRegion)) {
+        showToast(targetRegion === 'MX' ? 'Pedidos MX pausados temporalmente.' : 'US orders are temporarily paused.');
+        return;
+      }
       if (state.region !== targetRegion) {
         setRegion(targetRegion);
       }
@@ -902,6 +988,7 @@
       document.getElementById('btn-add-free-water').textContent = t.addFreeWaterBtn;
       document.getElementById('footer-disclaimer').textContent = t.footerDisclaimer;
 
+      updateAvailabilityUI();
       renderPaymentOptions();
       renderCatalog();
       renderCart();
@@ -919,7 +1006,7 @@
     }
 
     document.getElementById('order-ref-display').textContent = state.orderRef;
-    setRegion('US');
+    setRegion(initialRegion);
   </script>
 </body>
 </html>
