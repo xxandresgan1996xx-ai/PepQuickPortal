@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PepQuick | Scientific Research Portal (US / MX)</title>
+  <style>
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-surface: #F9FAFB;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --accent-lime: #4ADE80;
+      --accent-green: #39B54A;
+      --border-subtle: #E5E7EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background-color: var(--text-primary);
+      color: var(--bg-primary);
+    }
+
+    /* Header & Logo */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-frame {
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--accent-lime), var(--accent-green));
+      box-shadow: 0 8px 24px rgba(57, 181, 74, 0.16);
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background-color: var(--bg-primary);
+      display: block;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* Cards & Links */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin: 24px 0 10px 4px;
+    }
+
+    .card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .portal-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text-primary);
+      background-color: var(--bg-primary);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 18px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-green);
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.06);
+    }
+
+    .portal-card.featured {
+      background-color: var(--bg-surface);
+      border-color: var(--accent-lime);
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: rgba(74, 222, 128, 0.16);
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .arrow {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    /* Info Box */
+    .info-panel {
+      margin-top: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .info-panel h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .info-panel p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .disclaimer {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .copyright {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        <span data-i18n="badge">US / MX Research Hub</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn active" id="btn-en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" id="btn-es" onclick="setLanguage('es')">ES</button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-frame">
+        <img src="./Logo.png" alt="PepQuick Research Logo" />
+      </div>
+      <h1>PepQuick</h1>
+      <p class="subtitle" data-i18n="subtitle">
+        Biochemical Education, Compound Reference Directory &amp; Regional Scientific Inquiries
+      </p>
+    </header>
+
+    <!-- Primary Regional Portals -->
+    <div class="section-label" data-i18n="sectionRegional">Regional Research Support</div>
+    <div class="card-stack">
+      <a
+        class="portal-card featured"
+        href="https://wa.me/1XXXXXXXXXX?text=Hello%20PepQuick%20US%20Research%20Portal%2C%20I%20would%20like%20to%20request%20educational%20documentation%20and%20compound%20reference%20information."
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <div class="card-left">
+          <div class="icon-box">US</div>
+          <div>
+            <div class="card-title" data-i18n="usTitle">US Research Portal &amp; Direct Support</div>
+            <div class="card-desc" data-i18n="usDesc">Technical documentation, purity verification &amp; US scientific inquiries</div>
+          </div>
+        </div>
+        <span class="arrow">&rarr;</span>
+      </a>
+
+      <a
+        class="portal-card featured"
+        href="https://wa.me/526562018193?text=Hola%20Portal%20de%20Investigaci%C3%B3n%20PepQuick%20MX%2C%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20educativa%20y%20documentaci%C3%B3n%20de%20referencia."
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <div class="card-left">
+          <div class="icon-box">MX</div>
+          <div>
+            <div class="card-title" data-i18n="mxTitle">Portal de Investigación MX y Soporte Directo</div>
+            <div class="card-desc" data-i18n="mxDesc">Documentación técnica, verificación de pureza y consultas en México</div>
+          </div>
+        </div>
+        <span class="arrow">&rarr;</span>
+      </a>
+    </div>
+
+    <!-- Educational Resources -->
+    <div class="section-label" data-i18n="sectionResources">Educational &amp; Scientific Resources</div>
+    <div class="card-stack">
+      <a class="portal-card" href="#compound-directory" onclick="toggleDirectory(event)">
+        <div class="card-left">
+          <div class="icon-box">REF</div>
+          <div>
+            <div class="card-title" data-i18n="dirTitle">Compound Reference Directory</div>
+            <div class="card-desc" data-i18n="dirDesc">Overview of peptide nomenclature, molecular stability &amp; storage protocols</div>
+          </div>
+        </div>
+        <span class="arrow" id="dir-arrow">+</span>
+      </a>
+
+      <div class="info-panel" id="compound-directory" style="display: none;">
+        <h2 data-i18n="panelTitle">Laboratory Handling &amp; Reference Standards</h2>
+        <p data-i18n="panelBody">
+          All reference materials documented by PepQuick adhere to strict third-party analytical testing (HPLC &amp; Mass Spectrometry). Lyophilized compounds should be stored protected from light at -20&deg;C prior to laboratory reconstitution. For batch-specific Certificates of Analysis (COA), connect with your regional support desk above.
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p class="disclaimer" data-i18n="disclaimer">
+        EDUCATIONAL &amp; RESEARCH USE ONLY: All information provided through this portal is strictly for scientific, educational, and laboratory reference purposes. Nothing on this page constitutes medical advice, diagnosis, or clinical treatment recommendations.
+      </p>
+      <div class="copyright">&copy; 2026 PepQuick &bull; US / MX Research Portal</div>
+    </footer>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        badge: "US / MX Research Hub",
+        subtitle: "Biochemical Education, Compound Reference Directory & Regional Scientific Inquiries",
+        sectionRegional: "Regional Research Support",
+        usTitle: "US Research Portal & Direct Support",
+        usDesc: "Technical documentation, purity verification & US scientific inquiries",
+        mxTitle: "Portal de Investigación MX y Soporte Directo",
+        mxDesc: "Documentación técnica, verificación de pureza y consultas en México",
+        sectionResources: "Educational & Scientific Resources",
+        dirTitle: "Compound Reference Directory",
+        dirDesc: "Overview of peptide nomenclature, molecular stability & storage protocols",
+        panelTitle: "Laboratory Handling & Reference Standards",
+        panelBody: "All reference materials documented by PepQuick adhere to strict third-party analytical testing (HPLC & Mass Spectrometry). Lyophilized compounds should be stored protected from light at -20°C prior to laboratory reconstitution. For batch-specific Certificates of Analysis (COA), connect with your regional support desk above.",
+        disclaimer: "EDUCATIONAL & RESEARCH USE ONLY: All information provided through this portal is strictly for scientific, educational, and laboratory reference purposes. Nothing on this page constitutes medical advice, diagnosis, or clinical treatment recommendations."
+      },
+      es: {
+        badge: "Centro de Investigación US / MX",
+        subtitle: "Educación Bioquímica, Directorio de Referencia de Compuestos y Consultas Científicas",
+        sectionRegional: "Soporte Regional de Investigación",
+        usTitle: "US Research Portal & Direct Support",
+        usDesc: "Documentación técnica, verificación de pureza y consultas científicas en EE. UU.",
+        mxTitle: "Portal de Investigación MX y Soporte Directo",
+        mxDesc: "Documentación técnica, verificación de pureza y consultas científicas en México",
+        sectionResources: "Recursos Educativos y Científicos",
+        dirTitle: "Directorio de Referencia de Compuestos",
+        dirDesc: "Nomenclatura peptídica, estabilidad molecular y protocolos de almacenamiento",
+        panelTitle: "Manejo de Laboratorio y Estándares de Referencia",
+        panelBody: "Todos los materiales de referencia documentados por PepQuick cuentan con análisis externos (HPLC y Espectrometría de Masas). Los compuestos liofilizados deben conservarse protegidos de la luz a -20°C antes de su reconstitución en laboratorio. Para solicitar Certificados de Análisis (COA) por lote, comuníquese con su portal regional.",
+        disclaimer: "USO EXCLUSIVAMENTE EDUCATIVO Y DE INVESTIGACIÓN: Toda la información proporcionada en este portal tiene fines estrictamente científicos, educativos y de referencia de laboratorio. Nada en esta página constituye asesoramiento médico, diagnóstico ni recomendación de tratamiento clínico."
+      }
+    };
+
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-es").classList.toggle("active", lang === "es");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+    }
+
+    function toggleDirectory(event) {
+      event.preventDefault();
+      const panel = document.getElementById("compound-directory");
+      const arrow = document.getElementById("dir-arrow");
+      const isHidden = panel.style.display === "none";
+      panel.style.display = isHidden ? "block" : "none";
+      arrow.textContent = isHidden ? "−" : "+";
+    }
+  </script>
+</body>
+</html>
